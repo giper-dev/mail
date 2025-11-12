@@ -1,0 +1,28 @@
+$gd_mail_app $mol_page
+	title \Список всех email писем что приходили на этот домен
+	body_content /
+		<= Mails_list $mol_list rows <= mails / 
+	Mail* $mol_list
+		minimal_height 248
+		rows /
+			<= Mail_header* $mol_view sub /
+				<= To_labeler* $mol_labeler
+					title \To
+					content / <= To* $mol_paragraph
+						title <= mail_to* \
+				<= From_labeler* $mol_labeler
+					title \From
+					content / <= From* $mol_paragraph
+						title <= mail_from* \
+				<= Date_labeler* $mol_labeler
+					title \Date
+					content / <= Date* $mol_paragraph
+						title <= mail_date* \
+			<= Subject_labeler* $mol_labeler
+				title \subject
+				content / <= Subject* $mol_paragraph
+					title <= mail_subject* \
+			<= Title_labeler* $mol_labeler
+				title \Text
+				content / <= Text* $mol_paragraph
+					title <= mail_text* \

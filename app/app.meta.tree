@@ -1,0 +1,3 @@
+include \/gd/mail
+include \/mol/offline/install
+deploy \/gd/mail/static
