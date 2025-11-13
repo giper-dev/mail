@@ -5,17 +5,6 @@ namespace $.$$ {
 	]
 
 	export class $gd_mail_app extends $.$gd_mail_app {
-		// override key_public() {
-		// 	return this.$.$hyoo_crus_auth.current().public().toString()
-		// }
-
-		// @$mol_mem
-		// share_link() {
-		// 	return this.$.$mol_state_arg.link({
-		// 		panel: this.$.$hyoo_crus_glob.home($gd_mail_app_home).land_ref().description!,
-		// 	})
-		// }
-
 		@ $mol_mem
 		home() {
 			// const ref = $hyoo_crus_ref( this.$.$mol_fetch.text( $hyoo_crus_yard.masters[0] + 'join' ) )
@@ -23,9 +12,24 @@ namespace $.$$ {
 			return this.$.$hyoo_crus_glob.Node( ref,  $gd_mail_app_home )
 		}
 
+		send_mail(mail: {
+			subject: string
+			text: string
+			from: string
+			to: string
+		}) {
+			const new_mail_in_crus = this.home().NeedSendMails(null)!.make(null)
+			new_mail_in_crus.land().give(null, $hyoo_crus_rank_rule)
+
+			new_mail_in_crus.subject(null)!.val(mail.subject)
+			new_mail_in_crus.text(null)!.val(mail.text)
+			new_mail_in_crus.from(null)!.val(mail.from)
+			new_mail_in_crus.to(null)!.val(JSON.stringify(mail.to))
+		}
+
 		@ $mol_mem
 		remote_list_mail() {
-			return this.home().Mails(null)!.remote_list()//.map(e => e.val())//.map( key => this.Target( key ) ) ?? []
+			return this.home().InboxMails(null)!.remote_list()
 		}
 
 		mails() {

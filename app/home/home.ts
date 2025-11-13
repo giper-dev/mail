@@ -1,7 +1,8 @@
 namespace $ {
 
 	export class $gd_mail_app_home extends $hyoo_crus_dict.with({
-		Mails: $hyoo_crus_list_ref_to( () => $gd_mail_app_home_mail ),
+		InboxMails: $hyoo_crus_list_ref_to( () => $gd_mail_app_home_mail ),
+		NeedSendMails: $hyoo_crus_list_ref_to( () => $gd_mail_app_home_mail ),
 	}) {}
 
 	export class $gd_mail_app_home_mail extends $hyoo_crus_dict.with( {
@@ -13,6 +14,8 @@ namespace $ {
 		from: $hyoo_crus_atom_str,
 
 		date: $hyoo_crus_atom_str,
+
+		sended: $hyoo_crus_atom_bool,
 	}) {}
 	
 }

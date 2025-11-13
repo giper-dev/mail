@@ -8,112 +8,55 @@ namespace $ {
 
 	// используем hyoo_crus_app_node чтобы сразу иметь крас ноду
 	export class $gd_mail extends $hyoo_crus_app_node {
-		// Функция для отправки данных в Telegram
 
-		// @$mol_action
-		// gd_mail_alert_to_telegram( message: string ) {
-		// 	const $gd_mail_telegram_token = process.env.TELEGRAM_TOKEN || ""
-		// 	console.log({$gd_mail_telegram_token})
-		// 	if($gd_mail_telegram_token == "")
-		// 		return;
-		// 	const chatId = '466661457' // ID получателя (пользователя)
-		// 	const apiUrl = `https://api.telegram.org/bot${ $gd_mail_telegram_token }/sendMessage` // URL для отправки сообщения
+		@$mol_action
+		send_mail( payload: {
+			from: string,
+			to: string,
+			subject: string,
+			text: string,
+		} ) {
 
+			// init email sender
+			const mail_sender = $node[ "nodemailer" ].createTransport({
+				sendmail: true, // enable Sendmail as transport
+			});
 
-		// 	// Параметры, которые будем отправлять
-		// 	const params = {
-		// 		chat_id: chatId, // ID чата
-		// 		text: message, // Текст сообщения
-		// 		parse_mode: 'HTML' // Режим парсинга HTML
-		// 	}
-
-		// 	// Отправляем данные с помощью fetch API
-		// 	return $mol_fetch.json( apiUrl, {
-		// 		method: 'POST',
-		// 		headers: {
-		// 			'Content-Type': 'application/json',
-		// 		},
-		// 		body: JSON.stringify( params )
-		// 	} )
-		// }
+			mail_sender.sendMail(payload)
+		}
 
 
-		// @ $mol_mem
-		// _stat_update() {
-		// 	this.$.$mol_log3_done({
-		// 		place: this,
-		// 		message: "_stat_update",
-		// 		...{action:"tick", url: "_stat_update", title: "_stat_update" }
-		// 	});
-		// 	this.gd_mail_alert_to_telegram("restart node")
 
-		// 	this.alerting()
+		@$mol_mem
+		sender_loop() {
+			this.$.$mol_log3_done({
+				place: this,
+				message: 'Started Sender loop',
+			})
 
-		// 	this.ping_sites_loop()
+			const home_land = this.$.$hyoo_crus_glob.home().land()
+			home_land.give( null, $hyoo_crus_rank_rule )
+			const need_send_email_list = home_land.Node( $gd_mail_app_home ).Item('').NeedSendMails(null)!
 
-		// }
+			for (const email of need_send_email_list.remote_list() ?? []) {
+				try {
+					if(email.sended(null)!.val() == true)
+						continue
 
-		// @ $mol_mem
-		// alerting() {
-		// 	const home_land = this.$.$hyoo_crus_glob.home().land()
-		// 	const list = home_land.Node( $gd_mail_app_server ).Item('').Users(null)!
+					this.send_mail({
+						from: email.from(null)!.val() ?? "error@mail.giper.dev",
+						to: email.to(null)!.val() ?? "empty@mail.giper.dev",
+						subject: email.subject(null)!.val() ?? "",
+						text: email.text(null)!.val() ?? "",
+					})
 
-		// 	for (const ref of list.items()) {
-		// 		try {
-		// 			const user = this.$.$hyoo_crus_glob.Node((ref as $hyoo_crus_ref), $gd_mail_app_home )
-		// 			for (const site of user.Sites(null)?.remote_list() ?? []) { 
-
-		// 				// ALERT о падении
-		// 				if(site.last_ping_status(null)!.val() == false && (site.sended_alert(null)!.val() == false || site.sended_alert(null)!.val() == null)) {
-		// 					this.gd_mail_alert_to_telegram(JSON.stringify({action:"site_down", url: site.url(null)!.val() }))
-
-		// 					this.$.$mol_log3_fail({
-		// 						place: this,
-		// 						message: "ALERT",
-		// 						...{action:"down_site", url: site.url(null)!.val() }
-		// 					});
-
-		// 					site.sended_alert(null)!.val(true)
-		// 				}
-
-		// 				// ALERT о поднятии
-		// 				if(site.last_ping_status(null)!.val() == true && site.sended_alert(null)!.val() == true) {
-		// 					this.gd_mail_alert_to_telegram(JSON.stringify({action:"site_up", url: site.url(null)!.val() }))
-
-		// 					this.$.$mol_log3_fail({
-		// 						place: this,
-		// 						message: "ALERT",
-		// 						...{action:"down_up", url: site.url(null)!.val() }
-		// 					});
-
-		// 					site.sended_alert(null)!.val(false)
-		// 				}
-
-		// 			}
-		// 		} catch( error ) {
-		// 			$mol_fail_log( error )
-		// 			continue;
-		// 		}
-		// 	}
-		// }
-
-		// @ $mol_mem
-		// ping_sites_loop() {
-		// 	const home_land = this.$.$hyoo_crus_glob.home().land()
-		// 	const list = home_land.Node( $gd_mail_app_server ).Item('').Users(null)!
-
-		// 	for (const ref of list.items()) {
-		// 		try {
-		// 			const user = this.$.$hyoo_crus_glob.Node((ref as $hyoo_crus_ref), $gd_mail_app_home )
-		// 			for (const site of user.Sites(null)?.remote_list() ?? []) { 
-		// 				site.tick()
-		// 			}
-		// 		} catch( error ) {
-		// 			$mol_fail_log( error )
-		// 			continue;
-		// 		}
-		// 	}
-		// }
+					email.sended(null)!.val(true)
+				} catch( error ) {
+					$mol_fail_log( error )
+					continue;
+				}
+			}
+		}
 
 		@$mol_memo.method
 		join() {
@@ -122,45 +65,43 @@ namespace $ {
 
 		@$mol_memo.method
 		mail_server() {
+			this.receiver_loop()
+			this.sender_loop()
+		}
+
+		@$mol_memo.method
+		receiver_loop() {
+			// $mol_wire_solid()
+
+			this.$.$mol_log3_done({
+				place: this,
+				message: 'Started Receive loop',
+			})
+
+			// init db
 			const home_land = this.$.$hyoo_crus_glob.home().land()
 			home_land.give( null, $hyoo_crus_rank_rule )
 			const list = home_land.Node( $gd_mail_app_home ).Item( '' )
 
-			// const new_mail_in_crus = list.Mails(null)!.make(null)
-			// new_mail_in_crus.land().give(null, $hyoo_crus_rank_rule)
-			// new_mail_in_crus.subject(null)!.val("mail.subject")
-			// new_mail_in_crus.text(null)!.val("mail.text")
+/*	example add message to crus
+			const new_mail_in_crus = list.Mails(null)!.make(null)
+			new_mail_in_crus.land().give(null, $hyoo_crus_rank_rule)
+			new_mail_in_crus.subject(null)!.val("mail.subject")
+			new_mail_in_crus.text(null)!.val("mail.text")
 
-			// new_mail_in_crus.from(null)!.val("mail.from!.text")
-			// new_mail_in_crus.to(null)!.val("JSON.stringify(mail.to)")
+			new_mail_in_crus.from(null)!.val("mail.from!.text")
+			new_mail_in_crus.to(null)!.val("JSON.stringify(mail.to)")
 			
-			// new_mail_in_crus.date(null)!.val("JSON.stringify(mail.date)")
-			
-		/*
-			text
-			subject
-			date
-			to.text
-			from.text
-		*/
-			
-			// console.log(
-			// 	list.ref().description!
-			// )
-			
-			// msg.reply( list.ref().description! )
+			new_mail_in_crus.date(null)!.val("JSON.stringify(mail.date)")
+*/
 
-			// this.glob().home().hall_by( $my_person, $hyoo_crus_rank_public )
-// AAAAAAAAAAAAAAAA
-			
-			$mol_wire_solid()
-
+			// init email reseiver
 			const { simpleParser } = $node[ "mailparser" ]
 			const { SMTPServer } = $node[ "smtp-server" ]
 
 			const SERVER_PORT = 25
 			const SERVER_HOST = false
-			// Setup server
+	
 			const server = new SMTPServer( {
 				// log to console
 				logger: true,
@@ -241,9 +182,6 @@ namespace $ {
 							if( err ) throw err
 							// console.log(mail.subject);
 							// console.log( { mail } )
-
-							
-							//
 							/*
 								text
 								subject
@@ -251,7 +189,7 @@ namespace $ {
 								to.text
 								from.text
 							*/
-							const new_mail_in_crus = list.Mails(null)!.make(null)
+							const new_mail_in_crus = list.InboxMails(null)!.make(null)
 							new_mail_in_crus.land().give(null, $hyoo_crus_rank_rule)
 							new_mail_in_crus.subject(null)!.val(mail.subject)
 							new_mail_in_crus.text(null)!.val(mail.text)
@@ -260,8 +198,6 @@ namespace $ {
 							new_mail_in_crus.to(null)!.val(JSON.stringify(mail.to))
 							
 							new_mail_in_crus.date(null)!.val(JSON.stringify(mail.date))
-							//
-							// TODO pass mail crus
 							
 							// let err;
 							if( stream.sizeExceeded ) {
@@ -285,17 +221,12 @@ namespace $ {
 				}
 			} )
 
-			// Setup server
-			// console.log({simpleParser, SMTPServer})
-
-			// console.log({simpleParser: $node["mailparser"].simpleParser, SMTPServer: $node["smtp-server"].SMTPServer})
-
 			server.on('error', err => {
 				console.log('Error occurred');
 				console.log(err);
 			});
 			
-			// start listening
+			// start reseive email messages
 			// @ts-ignore
 			server.listen(SERVER_PORT, SERVER_HOST);
 		}
